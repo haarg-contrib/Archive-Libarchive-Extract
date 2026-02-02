@@ -187,6 +187,16 @@ This method will throw an exception on error.
 The directory path to place the extracted entries.  Will be
 created if possible/necessary.
 
+=item disk_options
+
+The option flags for how to extract the files. Defaults to
+
+  ARCHIVE_EXTRACT_TIME | ARCHIVE_EXTRACT_PERM | ARCHIVE_EXTRACT_ACL | ARCHIVE_EXTRACT_FFLAGS
+
+It may be desirable to also set the options
+C<ARCHIVE_EXTRACT_SECURE_NOABSOLUTEPATHS>, C<ARCHIVE_EXTRACT_SECURE_NODOTDOT>,
+and C<ARCHIVE_EXTRACT_SECURE_SYMLINKS>.
+
 =back
 
 =cut
@@ -260,10 +270,11 @@ sub extract ($self, %options)
 
   local $CWD = $to;
 
+  my $disk_options = $options{disk_options}
+    // ARCHIVE_EXTRACT_TIME | ARCHIVE_EXTRACT_PERM | ARCHIVE_EXTRACT_ACL | ARCHIVE_EXTRACT_FFLAGS;
+
   my $dw = Archive::Libarchive::DiskWrite->new;
-  $dw->disk_set_options(
-    ARCHIVE_EXTRACT_TIME | ARCHIVE_EXTRACT_PERM | ARCHIVE_EXTRACT_ACL | ARCHIVE_EXTRACT_FFLAGS
-  );
+  $dw->disk_set_options($disk_options);
   $dw->disk_set_standard_lookup;
 
   while(1)
